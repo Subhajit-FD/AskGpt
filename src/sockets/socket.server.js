@@ -34,9 +34,9 @@ const initSocketServer = (server) => {
       })
 
       //For creating short-term ai memory to remmember context of the chat
-      const chatHistory = await messageModel.find({
+      const chatHistory = (await messageModel.find({
         chat:message.chat
-      })
+      }).sort({createdAt:1}).limit(10).lean()).reverse();
 
       const response = await generateResponse(chatHistory.map((msg)=>{
         return {
