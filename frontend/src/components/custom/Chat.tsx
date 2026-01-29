@@ -32,7 +32,7 @@ const Chat = () => {
     });
 
     // Replace with your actual backend URL (make sure it's not hardcoded for production)
-    const tempSocket: Socket = io("http://localhost:3000", {
+    const tempSocket: Socket = io("https://askgpt-x01i.onrender.com", {
       withCredentials: true,
     });
 
