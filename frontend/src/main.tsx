@@ -10,7 +10,7 @@ import { store } from "./redux/store";
 createRoot(document.getElementById("root")!).render(
   <Provider store={store}>
     <BrowserRouter>
-      <main className="w-full">
+      <main className="w-full h-screen">
         <App />
         <Toaster />
       </main>

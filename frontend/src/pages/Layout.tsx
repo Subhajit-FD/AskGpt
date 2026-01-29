@@ -1,6 +1,6 @@
 import { AppSidebar } from "@/components/custom/AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import Home from "./Home";
+import { Outlet } from "react-router-dom";
 
 const Layout = () => {
   return (
@@ -8,7 +8,7 @@ const Layout = () => {
       <AppSidebar />
       <section className="w-full">
         <SidebarTrigger />
-        <Home />
+        <Outlet />
       </section>
     </SidebarProvider>
   );

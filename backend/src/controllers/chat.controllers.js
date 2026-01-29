@@ -46,4 +46,29 @@ const getMessages = async (req, res) => {
   }
 };
 
-module.exports = { createChat, getChat, getMessages };
+const deleteChat = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const deletedChat = await chatModel.findOneAndDelete({
+      _id: chatId,
+      user: req.user._id,
+    });
+
+    if (!deletedChat) {
+      return res
+        .status(404)
+        .json({ message: "Chat not found or unauthorized" });
+    }
+
+    await messageModel.deleteMany({ chat: chatId });
+
+    res.status(200).json({
+      message: "Chat deleted successfully",
+      chatId: deletedChat._id,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+module.exports = { createChat, getChat, getMessages, deleteChat };

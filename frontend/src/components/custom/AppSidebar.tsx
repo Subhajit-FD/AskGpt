@@ -1,4 +1,4 @@
-import { LogOut, Settings, SquarePen } from "lucide-react";
+import { LogOut, Settings, SquarePen, Trash2 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -18,14 +18,19 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import PopupModel from "./PopupModel";
 import { fetchChats } from "@/redux/features/chat/fetchChats";
-import { startNewChat, selectChat } from "@/redux/features/chat/chatSlice";
+import {
+  startNewChat,
+  selectChat,
+  deleteChat,
+} from "@/redux/features/chat/chatSlice";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function AppSidebar() {
   const token = cookie.parse(document.cookie).token;
   const user = useAppSelector((state) => state.auth.user);
   const chats = useAppSelector((state) => state.chat.chats);
   const activeChatId = useAppSelector((state) => state.chat.activeChatId);
-  
+
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -45,6 +50,17 @@ export function AppSidebar() {
     }
   };
 
+  const handleDeleteChat = async (e: React.MouseEvent, chatId: string) => {
+    e.stopPropagation();
+    try {
+      await axios.delete(`/chat/${chatId}`);
+      dispatch(deleteChat(chatId));
+      toast.success("Chat deleted!");
+    } catch (error) {
+      toast.error("Failed to delete chat");
+    }
+  };
+
   const logoutHandler = async () => {
     await axios.get("/auth/logout");
     navigate("/login");
@@ -56,7 +72,10 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center justify-between w-full">
-            <p>Welcome, <span className="capitalize">{user?.fullName?.firstName}</span></p>
+            <p>
+              Welcome,{" "}
+              <span className="capitalize">{user?.fullName?.firstName}</span>
+            </p>
             <PopupModel
               open={open}
               onOpenChange={setOpen}
@@ -74,29 +93,35 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {chats.map((chat) => (
-                <SidebarMenuItem key={chat._id}>
-                  <SidebarMenuButton 
+                <SidebarMenuItem key={chat._id} className="group/item relative">
+                  <SidebarMenuButton
                     isActive={activeChatId === chat._id}
                     onClick={() => dispatch(selectChat(chat._id))}
+                    className="pr-8"
                   >
                     <span className="truncate">{chat.title}</span>
                   </SidebarMenuButton>
+                  <button
+                    onClick={(e) => handleDeleteChat(e, chat._id)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover/item:opacity-100 hover:text-red-500 transition-opacity"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
-
-          
         </SidebarGroup>
       </SidebarContent>
-      
+
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center justify-between">
-            <SidebarMenuButton>
+            <SidebarMenuButton onClick={() => navigate("/settings")}>
               <Settings />
               <h2>Settings</h2>
             </SidebarMenuButton>
+            <ThemeToggle />
             {token && (
               <SidebarMenuButton onClick={logoutHandler}>
                 <LogOut />
